@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Personal Carbon Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 40px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            font-weight: 300;
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .content {
+            padding: 40px;
+        }
+
+        .form-section {
+            margin-bottom: 40px;
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            border-left: 5px solid #4facfe;
+        }
+
+        .form-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .form-section h2::before {
+            content: "🌱";
+            font-size: 1.2rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group label {
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 8px;
+            font-size: 0.9rem;
+        }
+
+        .input-group input {
+            padding: 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+
+        .input-group input:focus {
+            outline: none;
+            border-color: #4facfe;
+        }
+
+        .calculate-btn {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            border-radius: 50px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            margin: 20px 0;
+        }
+
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(79, 172, 254, 0.3);
+        }
+
+        .results {
+            display: none;
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 15px;
+            margin-top: 30px;
+            border-left: 5px solid #28a745;
+        }
+
+        .results.show {
+            display: block;
+        }
+
+        .results h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .results h2::before {
+            content: "📊";
+            font-size: 1.2rem;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .result-card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .result-card h3 {
+            color: #666;
+            font-size: 0.9rem;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .result-card .value {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #4facfe;
+        }
+
+        .result-card .unit {
+            font-size: 0.8rem;
+            color: #999;
+        }
+
+        .breakdown {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+        }
+
+        .breakdown h3 {
+            color: #333;
+            margin-bottom: 15px;
+        }
+
+        .breakdown-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .breakdown-item:last-child {
+            border-bottom: none;
+        }
+
+        .comparison {
+            background: #e8f5e8;
+            padding: 20px;
+            border-radius: 10px;
+            margin-top: 20px;
+            text-align: center;
+        }
+
+        .comparison h3 {
+            color: #28a745;
+            margin-bottom: 10px;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #4facfe;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2rem;
+            }
+            
+            .content {
+                padding: 20px;
+            }
+            
+            .form-section {
+                padding: 20px;
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Personal Carbon Calculator</h1>
+            <p>Calculate your daily carbon footprint and discover ways to reduce your environmental impact</p>
+        </div>
+
+        <div class="content">
+            <form id="carbonForm">
+                <div class="form-section">
+                    <h2>Transportation</h2>
+                    <div class="form-grid">
+                        <div class="input-group">
+                            <label for="car">Car (km/day)</label>
+                            <input type="number" id="car" name="car" step="0.1" min="0" value="0">
+                        </div>
+                        <div class="input-group">
+                            <label for="bus">Bus (km/day)</label>
+                            <input type="number" id="bus" name="bus" step="0.1" min="0" value="0">
+                        </div>
+                        <div class="input-group">
+                            <label for="train">Train (km/day)</label>
+                            <input type="number" id="train" name="train" step="0.1" min="0" value="0">
+                        </div>
+                        <div class="input-group">
+                            <label for="plane">Plane (km/day)</label>
+                            <input type="number" id="plane" name="plane" step="0.1" min="0" value="0">
+                        </div>
+                        <div class="input-group">
+                            <label for="bike">Bike (km/day)</label>
+                            <input type="number" id="bike" name="bike" step="0.1" min="0" value="0">
+                        </div>
+                        <div class="input-group">
+                            <label for="walk">Walk (km/day)</label>
+                            <input type="number" id="walk" name="walk" step="0.1" min="0" value="0">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h2>Energy Usage</h2>
+                    <div class="form-grid">
+                        <div class="input-group">
+                            <label for="electricity">Electricity (kWh/day)</label>
+                            <input type="number" id="electricity" name="electricity" step="0.1" min="0" value="0">
+                        </div>
+                        <div class="input-group">
+                            <label for="natural_gas">Natural Gas (m³/day)</label>
+                            <input type="number" id="natural_gas" name="natural_gas" step="0.1" min="0" value="0">
+                        </div>
+                        <div class="input-group">
+                            <label for="heating_oil">Heating Oil (L/day)</label>
+                            <input type="number" id="heating_oil" name="heating_oil" step="0.1" min="0" value="0">
+                        </div>
+                        <div class="input-group">
+                            <label for="propane">Propane (L/day)</label>
+                            <input type="number" id="propane" name="propane" step="0.1" min="0" value="0">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h2>Food Consumption</h2>
+                    <div class="form-grid">
+                        <div class="input-group">
+                            <label for="beef">Beef (kg/day)</label>
+                            <input type="number" id="beef" name="beef" step="0.1" min="0" value="0">
+                        </div>
+                        <div class="input-group">
+                            <label for="pork">Pork (kg/day)</label>
+                            <input type="number" id="pork" name="pork" step="0.1" min="0" value="0">
+                        </div>
+                        <div class="input-group">
+                            <label for="chicken">Chicken (kg/day)</label>
+                            <input type="number" id="chicken" name="chicken" step="0.1" min="0" value="0">
+                        </div>
+                        <div class="input-group">
+                            <label for="fish">Fish (kg/day)</label>
+                            <input type="number" id="fish" name="fish" step="0.1" min="0" value="0">
+                        </div>
+                        <div class="input-group">
+                            <label for="dairy">Dairy (kg/day)</label>
+                            <input type="number" id="dairy" name="dairy" step="0.1" min="0" value="0">
+                        </div>
+                        <div class="input-group">
+                            <label for="vegetables">Vegetables (kg/day)</label>
+                            <input type="number" id="vegetables" name="vegetables" step="0.1" min="0" value="0">
+                        </div>
+                        <div class="input-group">
+                            <label for="fruits">Fruits (kg/day)</label>
+                            <input type="number" id="fruits" name="fruits" step="0.1" min="0" value="0">
+                        </div>
+                        <div class="input-group">
+                            <label for="grains">Grains (kg/day)</label>
+                            <input type="number" id="grains" name="grains" step="0.1" min="0" value="0">
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h2>Waste</h2>
+                    <div class="form-grid">
+                        <div class="input-group">
+                            <label for="general_waste">General Waste (kg/day)</label>
+                            <input type="number" id="general_waste" name="general_waste" step="0.1" min="0" value="0">
+                        </div>
+                        <div class="input-group">
+                            <label for="recycling">Recycling (kg/day)</label>
+                            <input type="number" id="recycling" name="recycling" step="0.1" min="0" value="0">
+                        </div>
+                        <div class="input-group">
+                            <label for="composting">Composting (kg/day)</label>
+                            <input type="number" id="composting" name="composting" step="0.1" min="0" value="0">
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="calculate-btn">Calculate My Carbon Footprint</button>
+            </form>
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>Calculating your carbon footprint...</p>
+            </div>
+
+            <div class="results" id="results">
+                <h2>Your Carbon Footprint Results</h2>
+                
+                <div class="result-grid">
+                    <div class="result-card">
+                        <h3>Daily Total</h3>
+                        <div class="value" id="dailyTotal">0</div>
+                        <div class="unit">kg CO2/day</div>
+                    </div>
+                    <div class="result-card">
+                        <h3>Annual Total</h3>
+                        <div class="value" id="annualTotal">0</div>
+                        <div class="unit">kg CO2/year</div>
+                    </div>
+                    <div class="result-card">
+                        <h3>Global Average</h3>
+                        <div class="value" id="globalAverage">4800</div>
+                        <div class="unit">kg CO2/year</div>
+                    </div>
+                </div>
+
+                <div class="breakdown">
+                    <h3>Breakdown by Category</h3>
+                    <div id="breakdownList"></div>
+                </div>
+
+                <div class="comparison">
+                    <h3 id="comparisonText">Your carbon footprint is average compared to the global average</h3>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.getElementById('carbonForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            // Show loading
+            document.getElementById('loading').style.display = 'block';
+            document.getElementById('results').classList.remove('show');
+            
+            // Collect form data
+            const formData = new FormData(this);
+            const data = {
+                transportation: {},
+                energy: {},
+                food: {},
+                waste: {}
+            };
+            
+            // Organize data by category
+            for (let [key, value] of formData.entries()) {
+                const numValue = parseFloat(value) || 0;
+                if (['car', 'bus', 'train', 'plane', 'bike', 'walk'].includes(key)) {
+                    data.transportation[key] = numValue;
+                } else if (['electricity', 'natural_gas', 'heating_oil', 'propane'].includes(key)) {
+                    data.energy[key] = numValue;
+                } else if (['beef', 'pork', 'chicken', 'fish', 'dairy', 'vegetables', 'fruits', 'grains'].includes(key)) {
+                    data.food[key] = numValue;
+                } else if (['general_waste', 'recycling', 'composting'].includes(key)) {
+                    data.waste[key] = numValue;
+                }
+            }
+            
+            try {
+                const response = await fetch('/calculate', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                
+                if (result.success) {
+                    // Update results
+                    document.getElementById('dailyTotal').textContent = result.daily_total;
+                    document.getElementById('annualTotal').textContent = result.annual_total;
+                    document.getElementById('globalAverage').textContent = result.global_average;
+                    
+                    // Update breakdown
+                    const breakdownList = document.getElementById('breakdownList');
+                    breakdownList.innerHTML = '';
+                    
+                    for (let [category, value] of Object.entries(result.breakdown)) {
+                        const item = document.createElement('div');
+                        item.className = 'breakdown-item';
+                        item.innerHTML = `
+                            <span>${category.charAt(0).toUpperCase() + category.slice(1)}</span>
+                            <span>${value} kg CO2/day</span>
+                        `;
+                        breakdownList.appendChild(item);
+                    }
+                    
+                    // Update comparison
+                    const comparisonText = document.getElementById('comparisonText');
+                    comparisonText.textContent = `Your carbon footprint is ${result.comparison} compared to the global average`;
+                    
+                    // Show results
+                    document.getElementById('results').classList.add('show');
+                } else {
+                    alert('Error calculating carbon footprint: ' + result.error);
+                }
+            } catch (error) {
+                alert('Error: ' + error.message);
+            } finally {
+                // Hide loading
+                document.getElementById('loading').style.display = 'none';
+            }
+        });
+    </script>
+</body>
+</html>
